@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 音乐卡片读取封面（聚合器给的封面 URI 可能指向网络封面缓存；由聚合器下载，这里仅保险） -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- “全部应用”列表需要看到车机上所有应用（侧载应用，不涉及应用商店政策） -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <!-- 设置页「结束高德后台进程」用：让高德重新读取系统桌面风格 -->
+    <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
+    <!-- 车控探针：GWM Adapter 数据总线。GET_DATA 在原厂 3DLauncher 清单里是 normal 级（声明即可用），
+         SET_DATA 是 signature|privileged（第三方签名拿不到，能读不能写就看它是否在服务端被强制校验）。 -->
+    <uses-permission android:name="com.gwm.android.adapter.permission.GET_DATA" />
+    <uses-permission android:name="com.gwm.android.adapter.permission.SET_DATA" />
+
+    <!-- Android 11 包可见性：高德插件视图加载 & 隐式服务解析依赖下面声明 -->
+    <queries>
+        <package android:name="com.gwm.app.map" />
+        <package android:name="com.gwm.app.media.union" />
+        <package android:name="com.gwm.app.launcher" />
+        <package android:name="com.gwm.app.launcher3d" />
+        <package android:name="com.kugou.android.auto" />
+        <!-- 原厂桌面导出的风格切换通道（setLauncherHomeType） -->
+        <provider android:authorities="com.android.launcher3.widgets.controller" />
+        <!-- GWM Adapter 车控服务（原厂 3DLauncher 清单里 queries 的包名，及 bindService 的 intent） -->
+        <package android:name="com.gwm.adapter.service" />
+        <intent>
+            <action android:name="gwm.android.intent.action.START_ADAPTER_SERVICE" />
+        </intent>
+        <intent>
+            <action android:name="com.gwm.app.card.service.intent.action.WidgetService" />
+        </intent>
+        <intent>
+            <action android:name="com.gwm.app.media.action.session" />
+            <category android:name="com.gwm.app.media.server" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".HomeApp"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="false"
+        android:theme="@style/AppTheme">
+
+        <activity
+            android:name=".HomeActivity"
+            android:clearTaskOnLaunch="true"
+            android:configChanges="uiMode|orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|keyboard|navigation|density|fontScale|locale|layoutDirection"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:resizeableActivity="false"
+            android:screenOrientation="landscape"
+            android:stateNotNeeded="true"
+            android:theme="@style/AppTheme">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- 第三方音乐 App（网易云 / QQ 音乐等）的媒体会话通道：用户在系统设置开启「通知使用权」后由系统绑定 -->
+        <service
+            android:name=".media.MediaSessionListener"
+            android:exported="true"
+            android:label="five 桌面媒体控制"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <activity
+            android:name=".SettingsActivity"
+            android:configChanges="uiMode|orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|keyboard|navigation|density|fontScale|locale|layoutDirection"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:theme="@style/AppTheme" />
+    </application>
+
+</manifest>
